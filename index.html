@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
 </head>
 <body>
   <!-- NAVEGACIÓN PRINCIPAL -->
@@ -131,7 +132,7 @@
 
               <div class="qr-box">
                 <canvas id="hero-qr-canvas" width="184" height="184" aria-label="Código QR dinámico de alta precisión"></canvas>
-                <div class="qr-code-label">TOKEN: <strong id="hero-qr-code-text">SPP-7F2A9B</strong> • Validez 15 min</div>
+                <div class="qr-code-label">TOKEN: <strong id="hero-qr-code-text">SPP-7F2A9B</strong> • Vigencia 2 horas</div>
               </div>
 
               <div class="phone-footer-actions">
@@ -492,12 +493,16 @@
               </div>
             </div>
 
-            <!-- Visor de Cámara Web (Opcional) -->
+            <!-- Visor de Cámara Web con Lector QR en Tiempo Real (jsQR / BarcodeDetector) -->
             <div class="camera-scanner-box" id="camera-scanner-box" hidden>
               <video id="camera-video" autoplay playsinline muted></video>
+              <canvas id="camera-scan-canvas" width="320" height="240" hidden></canvas>
               <div class="camera-overlay">
                 <div class="scan-frame"></div>
-                <span>Enfoca el código QR del visitante</span>
+                <span id="camera-scan-status">Escaneando QR en tiempo real con jsQR...</span>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-instant-cam-capture" style="margin-top:4px;">
+                  📸 Capturar QR Activo en Cámara
+                </button>
               </div>
             </div>
 

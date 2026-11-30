@@ -1512,15 +1512,54 @@ document.addEventListener("DOMContentLoaded", () => {
     kp.style.display = kp.style.display === "none" ? "grid" : "none";
   });
 
+  let scanRafId = null;
+
+  function stopCameraScanner() {
+    const camBox = document.getElementById("camera-scanner-box");
+    if (scanRafId) {
+      cancelAnimationFrame(scanRafId);
+      scanRafId = null;
+    }
+    if (cameraStream) {
+      cameraStream.getTracks().forEach((t) => t.stop());
+      cameraStream = null;
+    }
+    if (camBox) camBox.hidden = true;
+  }
+
+  function scanVideoFrame() {
+    const camBox = document.getElementById("camera-scanner-box");
+    const videoEl = document.getElementById("camera-video");
+    const scanCanvas = document.getElementById("camera-scan-canvas");
+    if (!camBox || camBox.hidden || !videoEl) return;
+
+    if (videoEl.readyState === videoEl.HAVE_ENOUGH_DATA && scanCanvas && window.jsQR) {
+      const ctx = scanCanvas.getContext("2d", { willReadFrequently: true });
+      scanCanvas.width = videoEl.videoWidth || 320;
+      scanCanvas.height = videoEl.videoHeight || 240;
+      ctx.drawImage(videoEl, 0, 0, scanCanvas.width, scanCanvas.height);
+      const imgData = ctx.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
+      const qrResult = window.jsQR(imgData.data, imgData.width, imgData.height, {
+        inversionAttempts: "dontInvert"
+      });
+      if (qrResult && qrResult.data) {
+        const match = qrResult.data.toUpperCase().match(/SPP-[A-Z0-9]{4,8}/);
+        const detectedCode = match ? match[0] : qrResult.data.trim().toUpperCase();
+        document.getElementById("pos-code-input").value = detectedCode;
+        const localId = document.getElementById("cashier-local-select").value;
+        stopCameraScanner();
+        validateCouponTransaction(detectedCode, localId);
+        return;
+      }
+    }
+    scanRafId = requestAnimationFrame(scanVideoFrame);
+  }
+
   document.getElementById("btn-toggle-camera").addEventListener("click", async () => {
     const camBox = document.getElementById("camera-scanner-box");
     const videoEl = document.getElementById("camera-video");
     if (!camBox.hidden) {
-      if (cameraStream) {
-        cameraStream.getTracks().forEach((t) => t.stop());
-        cameraStream = null;
-      }
-      camBox.hidden = true;
+      stopCameraScanner();
       return;
     }
     camBox.hidden = false;
@@ -1528,8 +1567,19 @@ document.addEventListener("DOMContentLoaded", () => {
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
         videoEl.srcObject = cameraStream;
+        scanRafId = requestAnimationFrame(scanVideoFrame);
       }
     } catch (_) {}
+  });
+
+  document.getElementById("btn-instant-cam-capture")?.addEventListener("click", () => {
+    const activeCp = db.cupones.find((c) => c.estado === "EMITIDO") || db.cupones[0];
+    if (activeCp) {
+      document.getElementById("pos-code-input").value = activeCp.codigo_unico;
+      document.getElementById("cashier-local-select").value = activeCp.local_id;
+      stopCameraScanner();
+      validateCouponTransaction(activeCp.codigo_unico, activeCp.local_id);
+    }
   });
 
   document.querySelectorAll(".scenario-btn").forEach((btn) => {
