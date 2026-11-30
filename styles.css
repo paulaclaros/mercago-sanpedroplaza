@@ -2339,6 +2339,11 @@ code {
   font-weight: 700;
 }
 
+/* BARRA INFERIOR MÓVIL ESTILO TIKTOK / APP NATIVA */
+.mobile-bottom-nav {
+  display: none;
+}
+
 /* RESPONSIVE MEDIA QUERIES */
 @media (max-width: 992px) {
   .hero-grid,
@@ -2363,34 +2368,124 @@ code {
 }
 
 @media (max-width: 768px) {
-  .nav-toggle {
-    display: flex;
+  body {
+    padding-bottom: 78px;
   }
 
+  /* Ocultar menú hamburguesa y menú superior en móvil; se usa la barra inferior estilo TikTok */
+  .nav-toggle,
   .nav-menu {
-    position: absolute;
-    top: 72px;
+    display: none !important;
+  }
+
+  .nav-container {
+    min-height: 62px;
+    justify-content: center;
+  }
+
+  /* Ticket de Cupón QR 100% visible en formato vertical en móvil (sin recorte lateral) */
+  .wallet-container {
+    padding: 1.1rem;
+  }
+
+  .coupon-ticket {
+    grid-template-columns: 1fr !important;
+  }
+
+  .coupon-ticket-main {
+    padding: 1.15rem;
+  }
+
+  .coupon-ticket-stub {
+    border-left: none !important;
+    border-top: 2px dashed #cbd5e1;
+    padding: 1rem 1.15rem;
+    flex-direction: row;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  /* Barra de Navegación Inferior Fija Estilo TikTok / App Móvil */
+  .mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
     left: 0;
     right: 0;
-    background: #ffffff;
-    border-bottom: 2px solid var(--border-color);
-    flex-direction: column;
-    align-items: stretch;
-    padding: 1rem;
-    gap: 0.5rem;
-    box-shadow: var(--shadow-md);
-    display: none;
+    height: 70px;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    z-index: 1800;
+    padding: 0 0.35rem;
+    box-shadow: 0 -8px 25px rgba(15, 23, 42, 0.25);
   }
 
-  .nav-menu.open {
+  .mnav-item {
     display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-decoration: none;
+    color: #94a3b8;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.35rem 0.2rem;
+    transition: all 0.2s ease;
   }
 
-  .nav-pills-group {
-    flex-direction: column;
-    align-items: stretch;
+  .mnav-item.active,
+  .mnav-item:hover {
+    color: #ffffff;
+  }
+
+  .mnav-item.active svg {
+    stroke: #f97316;
+    transform: translateY(-1px);
+  }
+
+  .mnav-center-qr {
+    position: relative;
+    margin-top: -18px;
+  }
+
+  .mnav-qr-fab {
+    position: relative;
+    width: 46px;
+    height: 46px;
     border-radius: 14px;
-    padding: 0.45rem;
+    background: linear-gradient(135deg, #ea580c, #f97316);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(234, 88, 12, 0.45);
+    border: 2px solid #0f172a;
+  }
+
+  .mnav-center-qr span {
+    color: #fdba74;
+    font-weight: 800;
+  }
+
+  .mnav-badge {
+    position: absolute;
+    top: -5px;
+    right: -6px;
+    background: #10b981;
+    color: #ffffff !important;
+    font-size: 0.65rem;
+    font-weight: 800;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid #0f172a;
   }
 
   .hero-stats,

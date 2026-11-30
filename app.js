@@ -829,6 +829,8 @@ function renderWallet() {
   document.getElementById("count-redimidos").textContent = redimidosCount;
   document.getElementById("count-expirados").textContent = expiradosCount;
   document.getElementById("coupon-badge-count").textContent = emitidosCount;
+  const mnavCount = document.getElementById("mnav-coupon-count");
+  if (mnavCount) mnavCount.textContent = emitidosCount;
 
   const firstActive = db.cupones.find((c) => c.estado === "EMITIDO") || db.cupones[0];
   if (firstActive) {
@@ -1694,6 +1696,35 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
   });
+
+  // Navegación Inferior Móvil Estilo TikTok con Scroll-Spy automático
+  const mnavItems = document.querySelectorAll(".mnav-item");
+  mnavItems.forEach((item) => {
+    item.addEventListener("click", () => {
+      mnavItems.forEach((i) => i.classList.remove("active"));
+      item.classList.add("active");
+    });
+  });
+
+  if ("IntersectionObserver" in window) {
+    const observedSections = ["inicio", "presupuesto", "billetera", "panel-locatario", "validador"]
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+    const spyObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const secId = entry.target.id;
+            mnavItems.forEach((item) => {
+              item.classList.toggle("active", item.dataset.mnav === secId);
+            });
+          }
+        });
+      },
+      { rootMargin: "-35% 0px -50% 0px", threshold: 0 }
+    );
+    observedSections.forEach((sec) => spyObserver.observe(sec));
+  }
 
   document.querySelectorAll(".journey-step-card").forEach((card) => {
     card.addEventListener("click", () => {
